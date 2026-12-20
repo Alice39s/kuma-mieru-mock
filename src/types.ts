@@ -1,3 +1,12 @@
+/**
+ * Types aligned with louislam/uptime-kuma@949f45d0deb5a2d16631e8b4cf1c3e0ac25a8b05 (v2.5.13).
+ *
+ * - Status page routes:
+ *   https://github.com/louislam/uptime-kuma/blob/949f45d0deb5a2d16631e8b4cf1c3e0ac25a8b05/server/routers/status-page-router.js#L16-L255
+ * - Status page model & toPublicJSON:
+ *   https://github.com/louislam/uptime-kuma/blob/949f45d0deb5a2d16631e8b4cf1c3e0ac25a8b05/server/model/status_page.js#L314-L580
+ */
+
 export type HeartbeatStatus = 0 | 1 | 2 | 3;
 
 export interface Heartbeat {
@@ -59,6 +68,33 @@ export interface Incident {
   status_page_id: number;
 }
 
+/**
+ * Paginated incident history shape from:
+ * https://github.com/louislam/uptime-kuma/blob/949f45d0deb5a2d16631e8b4cf1c3e0ac25a8b05/server/model/status_page.js#L517-L554
+ */
+export interface IncidentHistoryResponse {
+  ok: true;
+  incidents: Incident[];
+  total: number;
+  nextCursor: string | null;
+  hasMore: boolean;
+}
+
+/**
+ * Web app manifest shape from:
+ * https://github.com/louislam/uptime-kuma/blob/949f45d0deb5a2d16631e8b4cf1c3e0ac25a8b05/server/routers/status-page-router.js#L113-L143
+ */
+export interface StatusPageManifest {
+  name: string;
+  start_url: string;
+  display: 'standalone';
+  icons: Array<{
+    src: string;
+    sizes: string;
+    type: string;
+  }>;
+}
+
 export interface TimeObject {
   hours: number;
   minutes: number;
@@ -89,26 +125,42 @@ export interface Maintenance {
   status: 'inactive' | 'under-maintenance' | 'scheduled' | 'ended' | 'unknown';
 }
 
+/**
+ * Public status page config from StatusPage.prototype.toPublicJSON:
+ * https://github.com/louislam/uptime-kuma/blob/949f45d0deb5a2d16631e8b4cf1c3e0ac25a8b05/server/model/status_page.js#L467-L486
+ */
 export interface SiteConfig {
   slug: string;
   title: string;
   description: string;
   icon: string;
+  autoRefreshInterval: number;
   theme: 'light' | 'dark' | 'system';
   published: boolean;
   showTags: boolean;
   customCSS: string;
   footerText: string;
   showPoweredBy: boolean;
+  /** Legacy v1/early-v2 field kept for downstream compatibility alongside analytics*. */
   googleAnalyticsId: string | null;
+  analyticsId: string | null;
+  analyticsScriptUrl: string | null;
+  analyticsType: string | null;
   showCertificateExpiry: boolean;
+  showOnlyLastHeartbeat: boolean;
+  rssTitle: string | null;
 }
 
+/**
+ * Payload returned by StatusPage.getStatusPageData:
+ * https://github.com/louislam/uptime-kuma/blob/949f45d0deb5a2d16631e8b4cf1c3e0ac25a8b05/server/model/status_page.js#L314-L343
+ */
 export interface PreloadData {
   config: SiteConfig;
   publicGroupList: MonitorGroup[];
   maintenanceList: Maintenance[];
   incidents: Incident[];
+  /** Legacy single-incident shape kept for v1/early-v2 consumers. */
   incident?: Incident;
 }
 
